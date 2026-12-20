@@ -1,0 +1,10 @@
+Diversidade na cobertura vegetal
+Ana Garcia (63558), Iara Marques (63555), Mário Costa (63023)
+Parque Eduardo VII, Jardim do Campo Grande, Parque da Quinta das Conchas, Jardim da Gulbenkian
+4-11-2026, 5-11-2026, 19-11-2026
+Indice Shannon, Distância ao caminho pedonal, Rega automática, Parque
+Indice Shannon para cada amostra
+Distancia ao caminho pedonal (m)
+Presença de rega automática (Sim ou Não)
+Parques onde recolhemos as amostras
+104

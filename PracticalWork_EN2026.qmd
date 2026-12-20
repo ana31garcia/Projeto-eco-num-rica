@@ -1,0 +1,243 @@
+---
+title: 'Practical work: formulate an ecological question and collect the data to answer it'
+subtitle: "De que forma varia a diversidade vegetal em diferentes parques de Portugal"
+author: "GroupN: Ana Garcia, Iara Marques, Mário Costa"
+date: "2026/12/20"
+toc: true
+number-sections: true
+colorlinks: true
+format:
+  html: 
+    code-fold: true
+    html-math-method: katex
+    self-contained: true
+  pdf: 
+    geometry: 
+      - top=30mm
+      - left=20mm
+  docx: default
+editor: visual
+csl: mee.csl
+bibliography: ENrefs.bib
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+# Introduction (3/20)
+
+Os espaços verdes urbanos, como florestas municipais e parques, desempenham um papel fundamental nos ecossistemas urbanos como assegurar a proteção do solo contra a erosão e o suporte à biodiversidade [@KostrakiewiczGieralt2023]. Contudo, a utilização recreativa e turística de forma contínua expõe estes ecossistemas a perturbações ambientais frequentes, destacando-se o pisoteio humano, que resulta na perda de cobertura vegetal, na fragmentação do habitat e na alteração da estrutura das comunidades vegetais[@KostrakiewiczGieralt2023][@KostrakiewiczGieralt2022]. O pisoteio pedonal de forma contínua afeta significativamente as propriedades físicas do solo, aumentando a sua compactação e reduzindo a porosidade da qual depende a circulação de água e ar, além de danificar as espécies já lá presentes[@KostrakiewiczGieralt2022]. A literatura sugere que a intensidade do pisoteio decresce à medida que aumenta a distância aos caminhos pedonais. Além do mais, junto às vias, as plantas estão expostas também a condições abióticas, incluindo uma maior exposição solar [@KostrakiewiczGieralt2023]. A resposta da vegetação rasteira a estas perturbações depende das estratégias funcionais de cada espécie, refletindo-se na sua presença face a condições mais desfavoráveis [@KostrakiewiczGieralt2023]. Além disso, a gestão dos espaços, nomeadamente a presença de rega automática, pode atenuar o stress hídrico e influenciar a competição entre plantas e, consequentemente, a diversidade vegetal [@KostrakiewiczGieralt2022][@Cakir2025].
+
+## The question (1/20)
+
+Como varia a diversidade de plantas em diferentes parques de Lisboa?​
+
+## The data (1/20)
+
+- the data .xlsx: Amostragem Eco Numérica Grupo N
+
+- the metadata .txt: GroupN_EN2026PW.txt
+
+- this report compiled as a .pdf (preferred)
+
+- Y response (continuous): Índice de Shannon - Quantificador de biodiversidade. Permite distinguir comunidades dominadas por uma espécie de comunidades bem equilibradas
+
+- X1 explanatory (binary): Rega automática - Indica a presença ou ausência de sistema de rega na porção do parque amostrada (sim - presença, não - ausência)
+
+- X2 explanatory (categorical): Parque - Identificação dos parques de amostragem, sendo eles: o parque Eduardo VII (A), o jardim do Campo Grande (B) , o parque da Quinta das Conchas (C) e o jardim da Gulbenkian (D)
+
+- X3 explanatory (continuous): Distância ao caminho pedonal - Distância, em metros, do caminho pedonal mais próximo à zona de amostragem
+
+# Methods (3/20)
+
+A amostragem foi realizada em quatro parques urbanos localizados em Lisboa (Parques A, B, C e D), onde, em cada parque, foram amostrados 26 quadrados, respetivamente, 13 com rega e 13 sem rega, totalizando 104 unidades amostrais. Foi utilizado um quadrado metálico de 25x25 cm de modo a isolar uma porção da flora herbácea rasteira presente no parque sendo depois analisada a cobertura vegetal dentro de cada quadrado e convertida em percentagem. Para fazer com que os quadrados amostrados fossem aleatórios foi definido um quadrado maior de 5x5 m dentro da zona com e sem rega do parque na qual se pretendia fazer a amostragem e foi subdividido em quadrados pequenos de 25x25 cm correspondentes à nossa grelha. Depois de definida a área maior, a distância ao caminho pedonal foi medida com o uso de fita métrica e os quadrados foram selecionados aleatoriamente utilizando o website Random.org. Com o objetivo de reduzir possíveis fatores de confundimento, alguns procedimentos foram feitos, como a verificação física da presença de sistema de rega automático, foram selecionadas zonas de exposição solar relativamente igual, foram evitados obstáculos e zonas com grande variação de declive e foi efetuada a contagem da cobertura vegetal das primeiras quadrículas em conjunto de modo a padronizar as mesmas.
+
+## Read the data in (1/20)
+
+```{r}
+#| warning: false
+library(readxl)
+EN<-read_excel("Amostragem Eco Numérica Grupo N.xlsx", sheet = "Dados")
+```
+
+# Exploratory Data Analysis (4/20)
+
+```{r}
+#| echo: false
+#| fig-cap: Índice de Shannon em função da rega automática
+
+#Aqui vamos traçar um gráfico que nos permita visualizar como varia o indíce de shannon em função da presença ou ausencia de rega automática numa dada porção do parque
+
+boxplot(`Indice Shannon` ~ `Rega automática`, 
+        data = EN ,
+        xlab = "Rega Automática",
+        ylab = "Índice de Shannon",
+        main = "Índice de Shannon em função da rega automática",
+        pch = 16,
+        col= "darkblue")
+```
+
+Neste gráfico, percebemos que a mediana das zonas com rega automática estão ligeiramente mais elevadas do que as das zonas sem rega. Além disso, zonas com rega apresentam uma maior dispersão de valores evidenciada pela presença de uma caixa mais larga, ao contrário da zona sem rega, na qual os valores concentram-se nos níveis inferiores do índice. Apesar destas diferenças, os dois grupos apresentam valores semelhantes e só depois, através da análise estatística, é que conseguimos tirar conclusões.
+
+```{r}
+#| echo: false
+#| fig-cap: Índice de Shannon em função do caminho pedonal
+
+#Aqui optamos por fazer um plot para analisar como varia o indíce de Shannon em função do caminho pedonal.
+plot(`Indice Shannon` ~ `Distância ao caminho pedonal`, 
+     data = EN,
+     xlab = "Distância ao caminho pedonal",
+     ylab = "Índice de Shannon",
+     main = "Índice de Shannon em função da distância ao caminho pedonal" ,
+     pch = 16,
+     col= "darkblue")
+
+abline(lm(`Indice Shannon` ~ `Distância ao caminho pedonal`,
+          data = EN),
+       col = "red")
+```
+
+Neste gráfico, observa-se uma ligeira tendência positiva entre a distância ao caminho pedonal e o índice de Shannon, no entanto a dispersão dos valores por si só não nos permite dizer que há de facto uma relação diretamente positiva.
+
+```{r}
+#| echo: false
+#| fig-cap: Diversidade vegetal em cada parque
+
+#Variação do indíce de Shannon por parque
+boxplot(`Indice Shannon` ~ Parque,
+        data = EN,
+        col = c("#2A9D8F", "#E9C46A", "#F4A261", "#E76F51"),
+        main = "Diversidade vegetal por parque",
+        xlab = "Parque",
+        ylab = "Índice de Shannon (H')",
+        outline = FALSE,
+        las = 1)
+```
+
+Neste gráfico, observam-se valores diferentes tanto na mediana como na variabilidade do índice de Shannon, comprovadas pela existência de caixas de bigodes mais largas e outras mais pequenas, no entanto, através do gráfico não conseguimos dizer que se observam diferenças significativas entre os parques.
+
+```{r}
+#| echo: false
+#| fig-cap: Distribuição dos valores do Índice de Shannon
+
+#para vermos a distribuição do indíce de shannon e averiguar se temos uma distribuição normal
+hist(EN$`Indice Shannon`, main = "Distribuição do Indíce de Shannon", xlab = "Índice de Shannon", col =  "aquamarine")
+
+#tudo indica que a distribuição não é normal, mas vamos recorrer a testes para verificar 
+```
+
+Aqui podemos observar a distribuição dos valores do índice de Shannon, onde podemos constatar que a distribuição dos dados não é normal. Isto deve-se a uma maior frequência de valores 0 devido à presença de múltiplos quadrados amostrais onde a cobertura vegetal era composta por uma só espécie o que confere o valor de 0 ao índice.
+
+Teste de Shapiro
+
+```{r}
+#| echo: false
+
+# Teste de Shapiro-Wilk (se p < 0.05, rejeita-se a normalidade)
+shapiro.test(EN$`Indice Shannon`)
+```
+
+Rejeita-se, de facto, a normalidade
+
+Glm
+
+```{r}
+#| echo: false
+#| warning: false
+
+#para ser possível analisar o efeito da distância ao caminho pedonal sobre o Indice de Shannon recorremos a um glm
+modelo<- glm(`Indice Shannon` ~ `Distância ao caminho pedonal`,
+             data = EN,
+             family = gaussian(link = "identity"))
+
+summary(modelo)
+```
+
+O valor de Pr(\>\| t \|) confirma-nos que, de facto, há um efeito estatisticamente significativo da distância na diversidade vegetal e que conforme nos afastamos do caminho, maior será a diversidade e o seu valor (0,0269) é próximo ao valor obtido no teste de correlação de Spearman (0,0282), reforçando a consistencia deste padrão.
+
+Nota: Para esta análise ver os testes estatísticos na secção anexos
+
+Olhando para o P-value do primeiro teste de Wilcox (0,07\>0,05), podemos verificar que, por si só, a presença de um sistema de rega automático não é suficiente para justificar a diversidade de um determinado parque. Já o teste de Krukal-Wallis indica-nos que não houve nenhum efeito sobre a diversidade causado pelo parque, ou seja, o que observámos de parque para parque manteve-se mais ou menos consistente. O segundo teste Wilcox demonstra que não existe colineariedade dos dados, isto é, temos quadrados próximos do caminho pedonal com e sem rega, assim como temos quadrados longe do caminho pedonal com e sem rega
+
+# Discussion (4/20)
+
+Com os dados recolhidos e a análise estatística feita, percebemos que os resultados nem sempre vão de encontro ao esperado. Depois de compararmos a nossa variável resposta com as outras variáveis, constatamos que não existe uma relação estatisticamente significativa entre a variável resposta e a variável binária e categórica, no entanto, o mesmo não acontece para a variável contínua, em que observamos uma relação positiva entre ambas. Uma excelente explicação para a maior diversidade, ou seja, índice de Shannon mais elevado, com o aumento da distância ao caminho pedonal deve-se ao facto de que quanto mais perto do caminho pedonal maior a probabilidade de haver pisoteio da parte das pessoas, e isso acaba muitas vezes por destruir a biodiversidade, deixando apenas solo exposto ou vegetação morta. Inicialmente prevíamos que, com o aumento da distância ao caminho pedonal, o índice de shannon aumentasse e isso coincidiu com o que esperávamos. No entanto, esperávamos que na presença de rega o índice de shannon fosse mais elevado em comparação com a ausência e tais resultados não se mostraram significativos, pensamos que se deva ao facto de termos feito a recolha de dados numa época do ano já bastante chuvosa, em que o fator de rega automática acaba por perder a relevância. Em relação aos parques inicialmente estávamos à espera de ver algumas diferenças significativas, mas no final acabámos por perceber que provavelmente estes estavam relativamente perto uns dos outros, uma questão de apenas alguns quilometros, e isso não seria suficiente para vermos variar muito a diversidade. Por exemplo, se fossemos para um parque numa zona menos urbanizada, num sítio mais calmo e com menor tráfego humano, provavelmente os resultados teriam sido bastante diferentes, neste caso, se voltassemos a repetir a experiência, teríamos em atenção estes fatores..
+
+## Answering the question (1/20)
+
+A questão “Como varia a diversidade de plantas em diferentes parques de Lisboa?” foi apenas parcialmente respondida. Podemos dizer que a variável contínua, a distância ao caminho pedonal, conseguiu responder à nossa questão ecológica, visto que a diversidade nos diferentes parques aumenta, com o aumento da distância ao caminho pedonal. No entanto, como já tínhamos explicado no ponto anterior, acreditamos que as outras variáveis podem não ter sido as mais adequadas, tendo em conta a época do ano em que fizemos a amostragem e a distância entre cada um dos parques. Na nossa perspetiva o pisoteio afeta bastante a diversidade de plantas junto ao caminho pedonal, no entanto, não é em todos os casos que isso acontece, por exemplo, encontrámos um paper [@KostrakiewiczGieralt2022] que nos prova o contrário. Naquele caso o pisoteio contribuiu para uma maior dispersão e riqueza de espécies. No entanto, isto não significa que um dos trabalhos esteja mal feito, esta diferença pode estar relacionada com o tipo de metodologia utilizada e o local da amostragem, isto porque, estamos a comparar um estudo de Lisboa com um da Cracóvia, que são dois locais com condições ambientais bastante diferentes.
+
+## If repeating the work (1/20)
+
+Se repetíssemos o nosso trabalho, como nem tudo corre na perfeição, tentaríamos fazer algumas alterações, de maneira a tornar o trabalho o mais coerente e completo possível.  No nosso caso, tentaríamos não só aumentar o número de parques observados e pontos amostrados, como também, achamos que seria interessante escolher parques que estivessem mais distantes uns dos outros, na tentativa de obtermos um resultado diferente quando voltássemos a explorar os dados e a fazer a respectiva análise. Pensámos que também seria interessante fazer um estudo prévio mais aprofundado dos locais de amostragem, isto acabaria por nos permitir identificar diferenças e dificuldades entre cada um dos parques e consequentemente um melhor planeamento da nossa amostragem. Consideraríamos também outros fatores ambientais que poderiam influenciar a nossa amostragem, como por exemplo, a disponibilidade de luz, as características do solo e a humidade. Estas são três variáveis que poderíamos adicionar ao nosso trabalho que nos permitiriam fazer um estudo mais completo, de forma, a conseguirmos compreender melhor os fatores que podem influenciar a diversidade de plantas nos parques e de que forma é que estes os afetam. Também seria muito interessante fazer o projeto num processo anual, isto é, nas várias estações do ano, para compararmos também a diversidade de plantas nos parques ao longo do ano. Isto porque a altura em que fizemos a recolha pode muito bem ter influenciado os nossos resultados, por se tratar de ser uma época chuvosa, com muitas folhas que caiam das árvores e acabavam por ficar de tal forma presas à terra que destruíam parte da biodiversidade, o que nos dificultava muitas vezes a recolha de dados. Concluímos que existem diversos aspetos onde poderíamos melhorar, mas o mais importante é ter consciência que havia espaço para melhorar e aprender com isso.
+
+# Data collection
+
+![](Trabalho%20EN/WhatsApp%20Image%202026-12-20%20at%2012.22.31.jpeg){width="104"}
+
+Figura 1: Cobertura vegetal junto ao limite do caminho pedonal (parque B)
+
+![](images/clipboard-2957653550.png){width="106"}
+
+Figura 2: Cobertura vegetal bem desenvolvida no parque A
+
+![](images/clipboard-236441152.png){width="106"}
+
+Figura 3: Vegetação seca numa zona sem rega automática, evidenciando sinais de stress hídrico
+
+![](images/clipboard-1739337649.png){width="103"}
+
+Figura 4: Amostra com maior diversidade (maior indice de shannon) encontrada no parque B
+
+# Attachments
+
+```{r}
+summary(EN)
+str(EN)
+```
+
+```{r}
+#| echo: false
+#| warning: false
+#| fig-cap: Variação da diversidade vegetal em função da rega
+
+#de modo a obter uma melhor visualização do efeito da rega sobre o indice de shannon em cada parque optámos por fazer este gráfico
+library(ggplot2)
+ggplot(EN, aes(x = `Rega automática`, y = `Indice Shannon`, fill = `Rega automática`)) +
+  geom_boxplot(alpha = 0.6, outlier.shape = NA) +
+  geom_jitter(width = 0.15, alpha = 0.35, color = "black") + 
+  scale_fill_manual(values = c("Não" = "purple", "Sim" = "darkblue")) + 
+  facet_wrap(~ Parque) +
+  theme_minimal() +
+  labs(y = "Índice de Shannon (H')", x = "Rega automática") 
+```
+
+```{r}
+# Verificar a correlação entre Índice de Shannon e Distância ao caminho pedonal (Correlação de Spearman)
+cor.test(EN$`Distância ao caminho pedonal`, EN$`Indice Shannon`, method = "spearman")
+```
+
+```{r}
+#| echo: false
+#| fig-cap: Q-Q plot para comparar os valores teóricos e observados
+
+# QQ-plot para ver onde os dados fogem da reta normal
+qqnorm(EN$`Indice Shannon`)
+qqline(EN$`Indice Shannon`, col = "red")
+
+#podemos observar a acumulação de zeros no valor de indíce de shannon
+```
+
+```{r}
+# Comparar Índice de Shannon entre zonas com e sem Rega automática (Teste de  Wilcox)
+wilcox.test(`Indice Shannon` ~ `Rega automática`, data = EN)
+
+# Comparar Índice de Shannon entre os parques (Teste de Wilcox)
+kruskal.test(`Indice Shannon` ~ Parque, data = EN)
+
+# Para verificar a potencial existencia da colineariedade das variáveis distancia e rega automática
+wilcox.test(`Distância ao caminho pedonal` ~ `Rega automática`, data = EN)
+```
+
+# References (1/20)
